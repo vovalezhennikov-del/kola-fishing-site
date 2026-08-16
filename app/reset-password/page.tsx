@@ -1,0 +1,9 @@
+"use client";
+import { useState } from "react";
+import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+
+export default function ResetPasswordPage() {
+  const [password,setPassword]=useState(""); const [repeat,setRepeat]=useState(""); const [message,setMessage]=useState(""); const [loading,setLoading]=useState(false);
+  async function save(e:React.FormEvent){e.preventDefault();if(password.length<8){setMessage("Пароль должен содержать не менее 8 символов.");return}if(password!==repeat){setMessage("Пароли не совпадают.");return}setLoading(true);const client=createSupabaseBrowserClient();const {error}=await client.auth.updateUser({password});if(error){setMessage(error.message);setLoading(false);return}location.href="/account"}
+  return <main className="flex min-h-screen items-center justify-center px-5"><form onSubmit={save} className="w-full max-w-md rounded-[32px] border border-white/10 bg-[#0b1b25] p-8"><p className="eyebrow">Восстановление доступа</p><h1 className="mt-3 text-3xl font-black uppercase">Новый пароль</h1><div className="mt-7 space-y-4"><label className="block text-sm font-bold">Новый пароль<input required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 outline-none focus:border-orange-500"/></label><label className="block text-sm font-bold">Повторите пароль<input required minLength={8} type="password" value={repeat} onChange={e=>setRepeat(e.target.value)} className="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 outline-none focus:border-orange-500"/></label></div><button disabled={loading} className="mt-6 w-full rounded-full bg-orange-500 px-5 py-4 font-black text-[#07131b]">{loading?"Сохраняем…":"Сохранить пароль"}</button>{message&&<p className="mt-4 text-center text-sm text-red-300">{message}</p>}</form></main>
+}
